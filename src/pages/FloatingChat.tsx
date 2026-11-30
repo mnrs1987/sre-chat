@@ -5,6 +5,7 @@ import { getBackendSrv } from '@grafana/runtime';
 import { config } from '@grafana/runtime';
 import robotIcon from '../img/opening_icon.png'; // adjust filename as needed
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 // Accessing the user details
 const currentUser = config.bootData.user;
@@ -69,44 +70,130 @@ const TypingText: React.FC<{
   }, [text, shouldAnimate, isStreaming, speed, isComplete, onTypingProgress]);
 
   return (
-    <div
-      style={{
-        margin: 0,
-        fontFamily: 'inherit',
-        fontSize: '13px',
-        width: '100%',
-        background: '#ffffff',
-        color: '#000000',
-        padding: '10px 12px',
-        borderRadius: '8px',
-        border: '1px solid #dcdcdc',
-        boxSizing: 'border-box',
-        lineHeight: '1.4'
-      }}
-    >
-    <ReactMarkdown
-      components={{
-        p: ({ children }) => <p style={{ margin: '0 0 4px 0' }}>{children}</p>,
-        ul: ({ children }) => <ul style={{ margin: '0 0 4px 16px', paddingLeft: 0 }}>{children}</ul>,
-        ol: ({ children }) => <ol style={{ margin: '0 0 4px 16px', paddingLeft: 0 }}>{children}</ol>,
-        li: ({ children }) => <li style={{ margin: '0 0 2px 0' }}>{children}</li>,
-        // Add pre and code style rules to keep content within bounds
-        pre: ({ children }) => (
-          <pre style={{ maxWidth: '100%', overflowX: 'auto', background: '#1e1e1e', padding: '8px', borderRadius: '4px', margin: '6px 0' }}>
-            {children}
-          </pre>
-        ),
-        code: ({ children }) => (
-          <code style={{ background: '#d3d3d3', color: '#000000', padding: '2px 4px', borderRadius: 4, wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>
-            {children}
-          </code>
-        ),
-      }}
+      <div
+        style={{
+          margin: 0,
+          fontFamily: 'inherit',
+          fontSize: '13px',
+          width: '100%',
+          background: '#ffffff',
+          color: '#000000',
+          padding: '10px 12px',
+          borderRadius: '8px',
+          border: '1px solid #dcdcdc',
+          boxSizing: 'border-box',
+          lineHeight: '1.4'
+        }}
       >
-      {displayed}
-      </ReactMarkdown>
-    </div>
-  );
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            p: ({ children }) => <p style={{ margin: '0 0 4px 0' }}>{children}</p>,
+            ul: ({ children }) => <ul style={{ margin: '0 0 4px 16px', paddingLeft: 0 }}>{children}</ul>,
+            ol: ({ children }) => <ol style={{ margin: '0 0 4px 16px', paddingLeft: 0 }}>{children}</ol>,
+            li: ({ children }) => <li style={{ margin: '0 0 2px 0' }}>{children}</li>,
+            table: ({ children }) => (
+              <div style={{ width: '100%', overflowX: 'auto', margin: '8px 0' }}>
+                <table
+                  style={{
+                    width: '100%',
+                    borderCollapse: 'collapse',
+                    fontSize: '12.5px',
+                    backgroundColor: '#ffffff',
+                    color: '#000000',
+                  }}
+                >
+                  {children}
+                </table>
+              </div>
+            ),
+            thead: ({ children }) => (
+              <thead style={{ backgroundColor: '#f1f3f5' }}>
+                {children}
+              </thead>
+            ),
+            th: ({ children }) => (
+              <th
+                style={{
+                  border: '1px solid #d0d7de',
+                  padding: '6px 10px',
+                  textAlign: 'left',
+                  fontWeight: 600,
+                }}
+              >
+                {children}
+              </th>
+            ),
+            td: ({ children }) => (
+              <td
+                style={{
+                  border: '1px solid #d0d7de',
+                  padding: '6px 10px',
+                  textAlign: 'left',
+                  color: '#000000',
+                }}
+              >
+                {children}
+              </td>
+            ),
+            pre: ({ children }) => (
+              <pre
+                style={{
+                  maxWidth: '100%',
+                  overflowX: 'auto',
+                  background: '#1e1e1e',
+                  color: '#f8f8f2',
+                  padding: '8px',
+                  borderRadius: '4px',
+                  margin: '6px 0',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                }}
+              >
+                {children}
+              </pre>
+            ),
+            code: ({ node, className, children, ...props }) => {
+              const isBlock = Boolean(className) || String(children).includes('\n');
+              if (isBlock) {
+                return (
+                  <code
+                    style={{
+                      background: 'transparent',
+                      color: '#f8f8f2',
+                      padding: 0,
+                      borderRadius: 0,
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                    }}
+                    {...props}
+                  >
+                    {children}
+                  </code>
+                );
+              }
+              return (
+                <code
+                  style={{
+                    background: '#e9ecef',
+                    color: '#000000',
+                    padding: '2px 4px',
+                    borderRadius: 4,
+                    wordBreak: 'break-word',
+                    whiteSpace: 'pre-wrap',
+                  }}
+                  {...props}
+                >
+                  {children}
+                </code>
+              );
+            },
+          }}
+        >
+          {displayed}
+        </ReactMarkdown>
+      </div>
+    );
 };
 
 
@@ -694,7 +781,14 @@ const handleSend = async (val?: string) => {
               vertical-align: middle;
               margin-right: 8px;
             }
-
+            .chat-container table code {
+              background: transparent !important;
+              color: inherit !important;
+              padding: 0 !important;
+              border-radius: 0 !important;
+              word-break: normal !important;
+              white-space: normal !important;
+            }
             @keyframes thinkingGradient {
               0% { background-position: 0% 50%; }
               50% { background-position: 100% 50%; }
@@ -730,7 +824,11 @@ const handleSend = async (val?: string) => {
             .button-open {
               transform: rotate(90deg) scale(0.8);
             }
-
+            .chat-container pre code {
+                background: transparent !important;
+                color: #f8f8f2 !important;
+                padding: 0 !important;
+              }
             .chat-input-wrap input,
             .chat-input-wrap input:hover,
             .chat-input-wrap input:focus,
