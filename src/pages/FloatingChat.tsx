@@ -1244,7 +1244,7 @@ export function FloatingChat() {
         <img
           src={robotIcon}
           alt="Robot Icon"
-          style={{ width: 130, height: 120 }}
+          style={{ width: 100, height: 90 }}
         />
       </div>
 
